@@ -1,8 +1,12 @@
+
 import os
 import asyncio
 from dotenv import load_dotenv
+from aiohttp import web
 from pyrogram import Client, filters, idle
 from pyrogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+
+load_dotenv()
 
 API_ID = int(os.getenv("API_ID", "0"))
 API_HASH = os.getenv("API_HASH", "")
@@ -14,6 +18,7 @@ app = Client(
     api_hash=API_HASH,
     bot_token=BOT_TOKEN
 )
+
 
 @app.on_message(filters.command("start"))
 async def start(client, message):
@@ -41,6 +46,7 @@ async def start(client, message):
         reply_markup=keyboard
     )
 
+
 @app.on_callback_query()
 async def callbacks(client, query):
     messages = {
@@ -56,6 +62,7 @@ async def callbacks(client, query):
         messages.get(query.data, "Unknown option.")
     )
 
+
 @app.on_message(filters.command("help"))
 async def help_command(client, message):
     await message.reply_text(
@@ -65,11 +72,33 @@ async def help_command(client, message):
         "/play - Music search (coming soon)"
     )
 
+
+async def health(request):
+    return web.Response(text="TANIYA MUSIC is running!")
+
+
 async def main():
     print("TANIYA MUSIC is starting...")
+
     await app.start()
-    print("TANIYA MUSIC is ONLINE!")
+
+    server = web.Application()
+    server.router.add_get("/", health)
+    server.router.add_get("/health", health)
+
+    runner = web.AppRunner(server)
+    await runner.setup()
+
+    port = int(os.environ.get("PORT", 10000))
+    site = web.TCPSite(runner, "0.0.0.0", port)
+
+    await site.start()
+
+    print(f"TANIYA MUSIC ONLINE on port {port}")
+
     await idle()
+
+    await runner.cleanup()
     await app.stop()
 
 
