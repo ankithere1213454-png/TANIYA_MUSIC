@@ -1,10 +1,8 @@
 import os
 import asyncio
 from dotenv import load_dotenv
-from pyrogram import Client, filters
+from pyrogram import Client, filters, idle
 from pyrogram.types import InlineKeyboardMarkup, InlineKeyboardButton
-
-load_dotenv()
 
 API_ID = int(os.getenv("API_ID", "0"))
 API_HASH = os.getenv("API_HASH", "")
@@ -67,9 +65,13 @@ async def help_command(client, message):
         "/play - Music search (coming soon)"
     )
 
-print("TANIYA MUSIC is starting...")
+async def main():
+    print("TANIYA MUSIC is starting...")
+    await app.start()
+    print("TANIYA MUSIC is ONLINE!")
+    await idle()
+    await app.stop()
+
 
 if __name__ == "__main__":
-    loop = asyncio.new_event_loop()
-    asyncio.set_event_loop(loop)
-    app.run()
+    asyncio.run(main())
